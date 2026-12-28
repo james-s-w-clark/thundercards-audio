@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="description" content="Eyes-free Mandarin micro-Pimsleur audio drills controlled by Bluetooth headphone swipes via the Media Session API." />
+  <title>ThunderCards Audio · Headphone Swipe Drill</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <h1>ThunderCards Audio</h1>
+        <p class="subtitle">Headphone-swipe Mandarin micro-Pimsleur prototype (NC700 / XM3)</p>
+      </div>
+      <div class="status-pill" id="sessionBadge" data-state="idle">Idle</div>
+    </header>
+
+    <section class="card stage" aria-live="polite">
+      <div class="stage-meta">
+        <span id="progressText">Ready</span>
+        <span id="phaseBadge" class="phase-badge">Stopped</span>
+      </div>
+
+      <div class="prompt-box">
+        <p class="prompt-label" id="promptLabel">Select a deck and tap Start Drill</p>
+        <p class="prompt-main" id="promptMain">🎧 Put on your headphones</p>
+        <p class="prompt-pinyin" id="promptPinyin"></p>
+        <p class="prompt-answer" id="promptAnswer"></p>
+      </div>
+
+      <div class="timer-track" aria-hidden="true">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+
+      <div class="controls-primary">
+        <button type="button" class="btn btn-primary" id="startStopBtn">Start Drill</button>
+        <button type="button" class="btn btn-secondary" id="revealBtn" disabled>Reveal / Replay</button>
+      </div>
+
+      <div class="controls-swipe">
+        <button type="button" class="btn btn-again" id="againBtn" disabled>
+          <span class="btn-title">← Again</span>
+          <span class="btn-sub">Swipe Back · Requeue</span>
+        </button>
+        <button type="button" class="btn btn-good" id="goodBtn" disabled>
+          <span class="btn-title">Got It →</span>
+          <span class="btn-sub">Swipe Forward · Next</span>
+        </button>
+      </div>
+
+      <p class="hint-line">
+        Headphones: <strong>Swipe Forward</strong> = Got it · <strong>Swipe Back</strong> = Again &amp; slow replay · <strong>Double-tap</strong> = <span id="tapModeLabel">Reveal / Replay</span>
+      </p>
+    </section>
+
+    <section class="card settings">
+      <h2>Session Setup</h2>
+      <div class="grid-controls">
+        <label class="field">
+          <span>Deck</span>
+          <select id="deckSelect">
+            <option value="pimsleur">Micro-Pimsleur: Natural Mandarin (HSK 3→4)</option>
+            <option value="habits">Habit-Breaker Drills (过 · 饭店/酒店 · 的)</option>
+            <option value="listening">Listening First (Mandarin → Meaning)</option>
+            <option value="custom">Custom (Paste below)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Think Pause</span>
+          <select id="pauseSelect">
+            <option value="2500">2.5s (Snappy)</option>
+            <option value="4000" selected>4.0s (Pimsleur)</option>
+            <option value="6000">6.0s (Relaxed)</option>
+            <option value="0">Manual (Wait for tap/swipe)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Double-Tap Action</span>
+          <select id="tapModeSelect">
+            <option value="reveal" selected>Reveal / Replay Answer</option>
+            <option value="pause">Pause / Resume Session</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Mandarin Speed (<output id="rateValue">0.95×</output>)</span>
+          <input type="range" id="rateSlider" min="0.7" max="1.2" step="0.05" value="0.95" />
+        </label>
+
+        <label class="field">
+          <span>Mandarin Voice</span>
+          <select id="zhVoiceSelect">
+            <option value="">System Default (zh-CN)</option>
+          </select>
+        </label>
+
+        <label class="field checkbox-field">
+          <input type="checkbox" id="wakeLockCheck" checked />
+          <span>Keep screen awake while drilling</span>
+        </label>
+      </div>
+
+      <details id="customDeckDetails" class="custom-deck">
+        <summary>Custom Cards (Tab or <code>|</code> separated: English | 汉字 | Pinyin)</summary>
+        <textarea id="customDeckInput" rows="5" spellcheck="false" placeholder="I've never been to Chengdu. | 我从来没去过成都。 | Wǒ cónglái méi qùguo Chéngdū."></textarea>
+      </details>
+    </section>
+
+    <section class="card diagnostics">
+      <div class="diag-header">
+        <h2>Headphone / AVRCP Event Monitor</h2>
+        <button type="button" class="btn-link" id="clearLogBtn">Clear</button>
+      </div>
+      <p class="diag-note">
+        Swipe your NC700 / XM3 earcup while a drill is active. Every <code>MediaSession</code> action received by the browser appears below.
+      </p>
+      <ul class="event-log" id="eventLog" aria-label="Media session event log"></ul>
+    </section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

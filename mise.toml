@@ -1,0 +1,10 @@
+[tools]
+wrangler = { version = "4.162.0", allow_builds = ["esbuild", "sharp", "workerd"] }
+
+[tasks.dev]
+description = "Serve the static prototype locally on http://localhost:8788"
+run = "python3 -m http.server 8788 --directory public"
+
+[tasks.deploy]
+description = "Deploy public/ to Cloudflare Pages (thundercards-audio)"
+run = "mise exec -- wrangler pages deploy public --project-name thundercards-audio --branch main --commit-dirty=true"
