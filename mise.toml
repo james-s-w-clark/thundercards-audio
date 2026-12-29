@@ -5,10 +5,6 @@ wrangler = { version = "4.162.0", allow_builds = ["esbuild", "sharp", "workerd"]
 description = "Serve the static prototype locally on http://localhost:8788"
 run = "python3 -m http.server 8788 --directory public"
 
-[tasks.preview]
-description = "Preview public/ locally with Cloudflare Workers Static Assets runtime"
-run = "mise exec -- wrangler dev --port 8788"
-
 [tasks.deploy]
-description = "Deploy public/ to Cloudflare Workers Static Assets (thundercards-audio)"
+description = "Deploy public/ to Cloudflare (Workers Static Assets)"
 run = "mise exec -- wrangler deploy"
