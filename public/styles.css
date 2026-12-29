@@ -266,6 +266,25 @@ input:focus-visible {
   text-align: center;
 }
 
+.why-note {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.why-note summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.why-note p {
+  margin: 0.45rem 0 0;
+  line-height: 1.55;
+}
+
 .grid-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

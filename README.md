@@ -6,6 +6,14 @@ A zero-dependency static web prototype for **eyes-free Mandarin audio-first reca
 
 Built for walking/commuting practice: put your phone in your pocket, hear the prompt first, speak aloud during the timed recall window, and swipe your earcup forward or back to grade and pace every card.
 
+## Why L1 → L2 by Default? (Production vs. Recognition)
+
+Most flashcard decks show or play the target language first (Mandarin → English). That trains **passive recognition and listening comprehension**, which is great for understanding input—but it doesn't force your brain to assemble sentences from scratch.
+
+**ThunderCards defaults to L1 → L2 (English → Mandarin)** so every card is a miniature speaking rep:
+- **L1 → L2 (English first):** Forces active recall—word choice, grammar, and tones—directly improving **speaking**.
+- **L2 → L1 (Mandarin first):** Trains fast audio decoding—directly improving **listening** *(available via the **Listening First** deck)*.
+
 ## Headphone & Keyboard Controls
 
 | Headphone Gesture (NC700 / XM3) | Media Session Event | Keyboard Shortcut | Drill Action |
