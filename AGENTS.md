@@ -65,3 +65,4 @@ Project context, architecture invariants, and workflow rules for **ThunderCards 
   - Lock-screen / `navigator.mediaSession.metadata` and `playbackState` update cleanly across phases (`idle` -> `prompt` -> `thinking` -> `answer`).
   - AVRCP / action events log cleanly in `#eventLog`.
   - Light and dark color schemes (`light-dark()`) remain legible with good contrast on mobile viewports (`375x812`).
+- **Git hygiene:** Keep commits small, atomic, and conventional (`feat:`, `fix:`, `docs:`, `chore:`); never commit `.env` files, tokens, or `.wrangler/` cache artifacts.
