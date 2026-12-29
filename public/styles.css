@@ -62,9 +62,22 @@ h2 {
   letter-spacing: -0.01em;
 }
 
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tagline {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .subtitle {
   margin: 0.2rem 0 0;
-  font-size: 0.875rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 

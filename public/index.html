@@ -6,16 +6,17 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <meta name="description" content="Eyes-free Mandarin micro-Pimsleur audio drills controlled by Bluetooth headphone swipes via the Media Session API." />
-  <title>ThunderCards Audio · Headphone Swipe Drill</title>
+  <meta name="description" content="ThunderCards — Flashcards that you hear first. Eyes-free Mandarin audio recall drills controlled by Bluetooth headphone swipes via the Media Session API." />
+  <title>ThunderCards — Flashcards that you hear first</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main class="app">
     <header class="header">
       <div>
-        <h1>ThunderCards Audio</h1>
-        <p class="subtitle">Headphone-swipe Mandarin micro-Pimsleur prototype (NC700 / XM3)</p>
+        <h1 class="brand-title"><span aria-hidden="true">⚡</span> ThunderCards</h1>
+        <p class="tagline">Flashcards that you hear first.</p>
+        <p class="subtitle">Eyes-free Mandarin audio recall controlled by headphone swipes (NC700 / XM3)</p>
       </div>
       <div class="status-pill" id="sessionBadge" data-state="idle">Idle</div>
     </header>
@@ -64,7 +65,7 @@
         <label class="field">
           <span>Deck</span>
           <select id="deckSelect">
-            <option value="pimsleur">Micro-Pimsleur: Natural Mandarin (HSK 3→4)</option>
+            <option value="recall">Audio-First Recall: Natural Mandarin (HSK 3→4)</option>
             <option value="habits">Habit-Breaker Drills (过 · 饭店/酒店 · 的)</option>
             <option value="listening">Listening First (Mandarin → Meaning)</option>
             <option value="custom">Custom (Paste below)</option>
@@ -75,7 +76,7 @@
           <span>Think Pause</span>
           <select id="pauseSelect">
             <option value="2500">2.5s (Snappy)</option>
-            <option value="4000" selected>4.0s (Pimsleur)</option>
+            <option value="4000" selected>4.0s (Standard)</option>
             <option value="6000">6.0s (Relaxed)</option>
             <option value="0">Manual (Wait for tap/swipe)</option>
           </select>

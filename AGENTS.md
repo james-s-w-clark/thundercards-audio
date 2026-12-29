@@ -1,10 +1,11 @@
-# ThunderCards Audio (`AGENTS.md`)
+# ⚡ ThunderCards (`AGENTS.md`)
 
-Project context, architecture invariants, and workflow rules for **ThunderCards Audio** — a zero-dependency static web prototype for eyes-free Mandarin micro-Pimsleur drills controlled by Bluetooth headphone earcup gestures via the browser **Media Session API**.
+Project context, architecture invariants, and workflow rules for **ThunderCards** (*"Flashcards that you hear first."*) — a zero-dependency static web prototype for eyes-free Mandarin audio-first recall drills controlled by Bluetooth headphone earcup gestures via the browser **Media Session API**.
 
 ## 1. Product Purpose & UX Contract
 
-- **Core thesis:** Validate eyes-free SRS / micro-Pimsleur audio drills while walking or commuting using Bluetooth headphone earcup gestures (tested primarily against **Bose NC700** and **Sony WH-1000XM3**) without unlocking or looking at the phone.
+- **Core thesis:** Validate eyes-free SRS / audio-first spaced recall drills while walking or commuting using Bluetooth headphone earcup gestures (tested primarily against **Bose NC700** and **Sony WH-1000XM3**) without unlocking or looking at the phone.
+- **Branding & trademark hygiene:** Always use our own brand voice (**"ThunderCards — Flashcards that you hear first."**) and generic method terms (*audio-first recall*, *timed recall pause*, *speak-aloud drills*) in user-facing copy, `<title>`, and metadata — avoid third-party trademarks (e.g., Pimsleur) in UI/marketing copy.
 - **Interaction mapping (Bluetooth AVRCP -> Browser `MediaSession` -> Drill Engine):**
   - **Swipe forward** (`nexttrack` / `seekforward`) -> **Got it!** (ascending chime, increment completed count, advance immediately to next card).
   - **Swipe backward** (`previoustrack` / `seekbackward`) -> **Again + Slow Replay** (descending chime, requeue card `+2` slots ahead in `state.queue`, immediately replay Mandarin answer slower at `max(0.65, baseRate - 0.2)`).
@@ -31,8 +32,11 @@ Project context, architecture invariants, and workflow rules for **ThunderCards 
    - `createSilentWavUrl()` + `startSilentAudio()` plays a looping in-memory 8 kHz PCM silent WAV at `volume = 0.01` with `playsinline` whenever a drill is active.
    - **User-gesture requirement:** `startSilentAudio()` and `ensureAudioCtx()` **must** be triggered synchronously/directly from a user gesture (`#startStopBtn` click) so mobile autoplay policies permit playback.
    - **Double-tap `pause` trap:** When `#tapModeSelect` is set to `"reveal"`, a headphone double-tap often emits `pause` from the OS. `handleHeadphoneTap()` intentionally resumes `state.silentAudio.play()` and forces `navigator.mediaSession.playbackState = "playing"` so the OS does not tear down the lock-screen / AVRCP session.
-2. **Utterance cancellation token (`state.utteranceToken`):**
-   - `window.speechSynthesis.cancel()` fires `onend` / `onerror` asynchronously across browsers. Always guard post-`await speak(...)` transitions with `stillActive` (`myToken === state.utteranceToken`) plus `state.running && !state.paused && state.currentCard === card` so rapid headphone swipes never advance or reveal stale cards.
+2. **Web Speech (`speechSynthesis`) reliability invariants:**
+   - **Never call `cancel()` and `speak()` synchronously in the same tick:** Chrome/Safari frequently drop the new utterance or wedge `speechSynthesis`. Only call `cancel()` when `speaking || pending`, and delay `speak()` by `~60ms` when cancellation was needed.
+   - **Prefer `localService` voices first:** Chrome's remote cloud voices (`localService === false`) frequently stall or silently fail after `cancel()` or outside fresh user gestures.
+   - **Retain `state.activeUtterance`:** Holding a reference prevents Chrome GC from dropping `onend`/audio mid-flight.
+   - **Utterance cancellation token (`state.utteranceToken`):** `window.speechSynthesis.cancel()` fires `onend` / `onerror` asynchronously across browsers. Always guard post-`await speak(...)` transitions with `stillActive` (`myToken === state.utteranceToken`) plus `state.running && !state.paused && state.currentCard === card` so rapid headphone swipes never advance or reveal stale cards.
 3. **Zero-build, zero-dependency architecture:**
    - Keep `public/` directly runnable by any static file server (`python3 -m http.server` or Cloudflare Workers Static Assets) with **no** bundler, `npm install`, or framework build step unless explicitly requested by the user.
    - Escape any user/card text interpolated into `innerHTML` via `escapeHtml()` (or prefer `textContent`).

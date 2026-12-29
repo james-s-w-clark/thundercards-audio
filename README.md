@@ -1,8 +1,10 @@
-# ThunderCards Audio
+# ⚡ ThunderCards
 
-A zero-dependency static web prototype for **eyes-free Mandarin micro-Pimsleur drills** controlled via **Bluetooth headphone earcup gestures** (tested with Bose NC700, Sony WH-1000XM3, and standard AVRCP headsets) using the browser **Media Session API**.
+> **Flashcards that you hear first.**
 
-Built for walking/commuting practice: put your phone in your pocket, listen to the prompt, speak aloud during the timed recall window, and swipe your earcup forward or back to grade and pace every card.
+A zero-dependency static web prototype for **eyes-free Mandarin audio-first recall drills** controlled via **Bluetooth headphone earcup gestures** (tested with Bose NC700, Sony WH-1000XM3, and standard AVRCP headsets) using the browser **Media Session API**.
+
+Built for walking/commuting practice: put your phone in your pocket, hear the prompt first, speak aloud during the timed recall window, and swipe your earcup forward or back to grade and pace every card.
 
 ## Headphone & Keyboard Controls
 
@@ -15,11 +17,11 @@ Built for walking/commuting practice: put your phone in your pocket, listen to t
 ## Features
 
 - **3 Built-in Mandarin Decks + Custom Deck Import:**
-  - *Micro-Pimsleur: Natural Mandarin (HSK 3→4)* — conversational English → Mandarin production prompts.
+  - *Audio-First Recall: Natural Mandarin (HSK 3→4)* — conversational English → Mandarin production prompts.
   - *Habit-Breaker Drills* — targeted contrasts (`过` vs completed `了`, `餐厅` vs `酒店`, minimal `的`, `没` without `了`).
   - *Listening First* — Mandarin audio prompt → recall meaning → English + Mandarin confirmation.
   - *Custom Cards* — paste tab- or `|`-separated `English | 汉字 | Pinyin` lines directly in the UI.
-- **Pimsleur-Style Think Pause:** Configurable `2.5s`, `4.0s`, `6.0s`, or manual wait before auto-revealing the spoken Mandarin answer.
+- **Timed Recall Pause:** Configurable `2.5s`, `4.0s`, `6.0s`, or manual wait before auto-revealing the spoken Mandarin answer.
 - **Audio & Mobile Ergonomics:**
   - Subtle Web Audio cues distinguishing think-window start, *Got it*, *Again*, and deck completion.
   - Auto-detected `zh-*` Web Speech voices with adjustable Mandarin playback rate (`0.70×`–`1.20×`).
@@ -29,6 +31,10 @@ Built for walking/commuting practice: put your phone in your pocket, listen to t
 ## How It Claims Bluetooth Headphone Controls
 
 Browsers only route Bluetooth AVRCP transport events (`nexttrack`, `previoustrack`, `play`, `pause`) to a web page while an HTML `<audio>` element is actively playing. Web Speech API (`speechSynthesis`) alone does not claim the OS media session, so ThunderCards Audio generates and loops an in-memory silent PCM WAV blob (`volume = 0.01`) while a drill is active and updates `navigator.mediaSession.metadata` with the current card.
+
+## Research
+
+- **[AnkiDroid Feasibility Research](./docs/ankidroid-feasibility.md)** — Can Android's AnkiDroid natively handle headphone-swipe, screen-off audio flashcards, and how could ThunderCards integrate with Anki?
 
 ## Project Structure
 
