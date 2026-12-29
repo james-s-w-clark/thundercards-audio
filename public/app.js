@@ -1,9 +1,9 @@
 (() => {
   "use strict";
 
-  // --- Built-in Mandarin Micro-Pimsleur Decks ---
+  // --- Built-in Audio-First Mandarin Decks ---
   const DECKS = {
-    pimsleur: [
+    recall: [
       { en: "I haven't decided yet.", zh: "我还没决定呢。", py: "Wǒ hái méi juédìng ne." },
       { en: "It's a bit further than I thought.", zh: "比我想的远一点儿。", py: "Bǐ wǒ xiǎng de yuǎn yìdiǎnr." },
       { en: "Let me think about it for a second.", zh: "让我想一下。", py: "Ràng wǒ xiǎng yíxià." },
@@ -83,6 +83,7 @@
     wakeLock: null,
     voices: [],
     utteranceToken: 0,
+    activeUtterance: null,
   };
 
   // --- Event Diagnostics Logger ---
@@ -211,45 +212,105 @@
   }
 
   function pickVoice(langPrefix) {
+    if (!state.voices.length && "speechSynthesis" in window) {
+      loadVoices();
+    }
     if (langPrefix === "zh" && el.zhVoiceSelect.value) {
       const exact = state.voices.find((v) => v.name === el.zhVoiceSelect.value);
       if (exact) return exact;
     }
     const matching = state.voices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix));
     if (!matching.length) return null;
-    // Prefer enhanced / natural voices when available
-    const preferred = matching.find((v) => /tingting|meijia|siri|google|natural|enhanced|daniel|samantha/i.test(v.name));
-    return preferred || matching[0];
+    // Prefer local/on-device voices first (Chrome remote cloud voices often stall or fail silently after cancel())
+    const local = matching.filter((v) => v.localService);
+    const pool = local.length ? local : matching;
+    const preferred = pool.find((v) => /tingting|meijia|sinji|siri|natural|enhanced|daniel|samantha|karen|moira/i.test(v.name));
+    return preferred || pool[0];
+  }
+
+  function primeSpeech() {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      const primer = new SpeechSynthesisUtterance("");
+      primer.volume = 0;
+      window.speechSynthesis.speak(primer);
+    } catch {
+      // Ignore primer errors
+    }
   }
 
   function speak(text, lang, rate = 1.0) {
     return new Promise((resolve) => {
       if (!("speechSynthesis" in window)) {
-        resolve();
+        logEvent("TTS_ERR", "speechSynthesis not supported");
+        resolve(true);
         return;
       }
-      window.speechSynthesis.cancel();
-      const myToken = ++state.utteranceToken;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      u.rate = rate;
-      const voice = pickVoice(lang.slice(0, 2).toLowerCase());
-      if (voice) u.voice = voice;
 
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        resolve(myToken === state.utteranceToken);
+      const synth = window.speechSynthesis;
+      const needsCancel = synth.speaking || synth.pending;
+      if (needsCancel) {
+        synth.cancel();
+      }
+      if (synth.paused) {
+        synth.resume();
+      }
+
+      const myToken = ++state.utteranceToken;
+
+      const startSpeaking = () => {
+        if (myToken !== state.utteranceToken) {
+          resolve(false);
+          return;
+        }
+
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = rate;
+        u.volume = 1.0;
+        const voice = pickVoice(lang.slice(0, 2).toLowerCase());
+        if (voice) u.voice = voice;
+
+        // Hold reference on state to prevent Chrome GC from dropping onend/audio
+        state.activeUtterance = u;
+
+        let settled = false;
+        let safetyTimer = null;
+        const done = (reason) => {
+          if (settled) return;
+          settled = true;
+          if (safetyTimer) clearTimeout(safetyTimer);
+          if (state.activeUtterance === u) state.activeUtterance = null;
+          if (reason && reason !== "end" && reason !== "canceled" && reason !== "interrupted") {
+            logEvent("TTS_ERR", `${lang} (${voice?.name || "default"}): ${reason}`);
+          }
+          resolve(myToken === state.utteranceToken);
+        };
+
+        u.onend = () => done("end");
+        u.onerror = (e) => done(e?.error || "error");
+
+        // Fallback safety timeout in case browser drops onend
+        const estMs = Math.max(4000, Math.min(18000, text.length * 420));
+        safetyTimer = setTimeout(() => done("timeout"), estMs);
+
+        if (synth.paused) synth.resume();
+        logEvent("TTS", `${lang} @ ${rate.toFixed(2)}× [${voice ? `${voice.name}${voice.localService ? "" : " (cloud)"}` : "default"}]`);
+        synth.speak(u);
       };
-      u.onend = done;
-      u.onerror = done;
-      window.speechSynthesis.speak(u);
+
+      // Chrome/Safari drop new utterances if speak() is called in the same tick as cancel()
+      if (needsCancel) {
+        setTimeout(startSpeaking, 60);
+      } else {
+        startSpeaking();
+      }
     });
   }
 
   function stopSpeech() {
     state.utteranceToken++;
+    state.activeUtterance = null;
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -287,12 +348,12 @@
     const idx = state.completed + 1;
     const title = card
       ? (state.phase === "answer" ? `${card.zh} (${card.py})` : card.en)
-      : "ThunderCards Audio";
+      : "ThunderCards";
 
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
-      artist: card ? `Card ${idx}/${total} · Swipe → Got it · ← Again` : "Ready",
-      album: "ThunderCards Mandarin Drill",
+      artist: card ? `Card ${idx}/${total} · Swipe → Got it · ← Again` : "Flashcards that you hear first",
+      album: "ThunderCards · Audio-First Mandarin",
     });
     navigator.mediaSession.playbackState = state.running && !state.paused ? "playing" : "paused";
   }
@@ -380,10 +441,10 @@
     if (key === "custom") {
       const parsed = parseCustomDeck(el.customDeckInput.value);
       if (parsed.length) return parsed;
-      logEvent("DECK", "Custom deck empty — falling back to Micro-Pimsleur");
-      return DECKS.pimsleur.map((c) => ({ ...c }));
+      logEvent("DECK", "Custom deck empty — falling back to Audio-First Recall");
+      return DECKS.recall.map((c) => ({ ...c }));
     }
-    return (DECKS[key] || DECKS.pimsleur).map((c) => ({ ...c }));
+    return (DECKS[key] || DECKS.recall).map((c) => ({ ...c }));
   }
 
   // --- Drill Engine ---
@@ -437,6 +498,7 @@
     state.paused = false;
 
     ensureAudioCtx();
+    primeSpeech();
     await startSilentAudio();
     registerMediaSessionHandlers();
     await syncWakeLock();
