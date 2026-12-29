@@ -21,8 +21,8 @@ Project context, architecture invariants, and workflow rules for **ThunderCards*
 | `public/index.html` | Single-page semantic markup: live drill stage, session controls, custom deck input, and live AVRCP event monitor |
 | `public/app.js` | Self-contained IIFE: built-in Mandarin decks (`DECKS`), silent WAV generator, Web Audio chimes, Web Speech (`speechSynthesis`) TTS wrapper, Screen Wake Lock, `navigator.mediaSession` bindings, and drill state machine |
 | `public/styles.css` | Zero-framework responsive mobile-first CSS using modern `light-dark()` tokens, system CJK font stack, and `prefers-reduced-motion` support |
-| `wrangler.jsonc` | Cloudflare Workers Static Assets config (`name: "thundercards-audio"`, serves `public/`) |
-| `mise.toml` | Project-pinned tooling (`wrangler`) and tasks (`dev`, `preview`, `deploy`) |
+| `mise.toml` | Local dev task (`dev`) |
+| `.github/workflows/deploy-pages.yml` | GitHub Actions workflow deploying `public/` to GitHub Pages on push to `main` |
 | `README.md` | Human-facing overview, headphone gesture table, features, and local dev / deploy quickstart |
 
 ## 3. Critical Technical Invariants (Do Not Break)
@@ -44,22 +44,15 @@ Project context, architecture invariants, and workflow rules for **ThunderCards*
    - Built-in decks target natural conversational Mandarin (HSK 3->4 micro-Pimsleur, habit-breaker contrasts like `过` vs completed `了`, `餐厅` vs `酒店`, minimal `的`, `没` without `了`, and listening-first drills).
    - Every card has `{ en, zh, py }` with tone-marked Pinyin (`py`) and natural simplified Chinese punctuation (`zh`).
 
-## 4. Tooling, Local Dev & Cloudflare Notes
+## 4. Local Dev & GitHub Pages Hosting
 
-- **Always use `mise` (never `brew` or global installs):** This machine is Intel `x86_64` macOS; keep all project CLIs pinned in [`mise.toml`](./mise.toml) (including `allow_builds = ["esbuild", "sharp", "workerd"]` required by `wrangler` v4 on `darwin-x64`).
 - **Commands:**
   ```bash
-  mise install        # Install pinned wrangler CLI
   mise run dev        # Serve public/ locally at http://localhost:8788
-  mise run preview    # Run local Cloudflare Workers Static Assets preview (wrangler dev)
-  mise run deploy     # Deploy public/ to Cloudflare Workers Static Assets (wrangler deploy)
   ```
-- **Cloudflare Workers Static Assets (NOT legacy Cloudflare Pages):**
-  - **Live URL:** `https://thundercards-audio.middoman94.workers.dev`
-  - **Worker name & config:** `thundercards-audio`, configured via [`wrangler.jsonc`](./wrangler.jsonc) (`assets.directory = "public"`, `observability.enabled = true`).
-  - **Wrangler v4 Pages -> Workers delegation gotcha:** In Wrangler `4.162+`, `wrangler pages deploy` automatically delegates new static projects to **Cloudflare Workers with Static Assets** (and rejects `--branch` / `--commit-dirty` flags once migrated). Always deploy with `mise run deploy` (`wrangler deploy`), **never** `wrangler pages deploy` or `--force` (which would create a duplicate legacy Pages project).
-  - **Adding backend routes later:** Because this already runs on Cloudflare Workers Static Assets, if we ever add edge endpoints (e.g., neural Mandarin TTS proxy, deck sync, or SRS persistence with KV/D1), add a `"main": "src/worker.js"` entrypoint in `wrangler.jsonc` — static files in `public/` continue to serve automatically at zero Worker invocation cost unless unmatched or routed via `run_worker_first`.
-  - **HTTPS requirement on mobile:** Real iOS/Android headphone testing requires either `localhost` (USB port-forwarding) or an `https://` origin (`*.workers.dev`) so `navigator.wakeLock` and `navigator.mediaSession` work reliably on lock screens.
+- **GitHub Pages (`https://james-s-w-clark.github.io/thundercards-audio/`):**
+  - Pushing to `main` automatically deploys `public/` via [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml).
+  - **HTTPS requirement on mobile:** Real iOS/Android headphone testing requires either `localhost` (USB port-forwarding) or an `https://` origin (GitHub Pages) so `navigator.wakeLock` and `navigator.mediaSession` work reliably on lock screens.
 
 ## 5. Verification Checklist Before Finishing Changes
 

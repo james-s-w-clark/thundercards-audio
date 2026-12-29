@@ -47,7 +47,7 @@
 - **Cons:** Extra gadget to carry/charge, pocket screen-on hack, Bluetooth audio clipping.
 
 ### Option B: Validate UX with This Web Prototype First (Current Path)
-- Use **ThunderCards** (`https://thundercards-audio.middoman94.workers.dev`) on your phone with NC700 / XM3 during a real walk to verify whether **earcup swipes + timed audio recall** actually feels good or feels awkward.
+- Use **ThunderCards** (`https://james-s-w-clark.github.io/thundercards-audio/`) on your phone with NC700 / XM3 during a real walk to verify whether **earcup swipes + timed audio recall** actually feels good or feels awkward.
 - **Pros:** Zero install, instant iteration, already live.
 - **Cons:** Browser `speechSynthesis` voices vary in quality; iOS/Android background tab throttling can still interrupt long pocket sessions.
 

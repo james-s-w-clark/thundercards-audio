@@ -109,7 +109,7 @@ AnkiDroid exposes a stable `ContentProvider` API (`com.ichi2.anki.api`, authorit
 ## 4. Phased Build Roadmap
 
 ### Phase 0 — Validation (Zero Code)
-- Test the live web prototype (`https://thundercards-audio.middoman94.workers.dev`) on 2–3 real walks with your NC700/XM3.
+- Test the live web prototype (`https://james-s-w-clark.github.io/thundercards-audio/`) on 2–3 real walks with your NC700/XM3.
 - Optionally sideload `Timmahoney2000/Flashdrive` to verify AnkiDroid API permissions and TTS voice quality on your Android phone.
 
 ### Phase 1 — Walking MVP (1–2 Weekends)

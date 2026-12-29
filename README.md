@@ -61,7 +61,7 @@ Browsers only route Bluetooth AVRCP transport events (`nexttrack`, `previoustrac
 
 ## Local Development & Cloudflare Deployment
 
-**Live deployment:** https://thundercards-audio.middoman94.workers.dev
+**Live deployment (GitHub Pages):** https://james-s-w-clark.github.io/thundercards-audio/
 
 Tooling is managed via [`mise`](https://mise.jdx.dev/):
 
@@ -75,5 +75,5 @@ mise run deploy     # Deploy public/ to Cloudflare Workers Static Assets
 ### Cloudflare Notes
 
 - **Workers Static Assets (not legacy Pages):** Hosted as a Cloudflare Worker (`thundercards-audio`) serving static assets directly from `public/` via [`wrangler.jsonc`](./wrangler.jsonc). Wrangler v4 consolidates new static deployments onto Workers Static Assets — always deploy via `mise run deploy` (`wrangler deploy`), not `wrangler pages deploy`.
-- **HTTPS for mobile headset testing:** Mobile browsers (`iOS Safari`, `Android Chrome`) require a secure context (`https://`) for Screen Wake Lock (`navigator.wakeLock`) and reliable lock-screen `MediaSession` controls, so test untethered phone + Bluetooth headphone sessions against the `*.workers.dev` URL.
+- **HTTPS for mobile headset testing:** Mobile browsers (`iOS Safari`, `Android Chrome`) require a secure context (`https://`) for Screen Wake Lock (`navigator.wakeLock`) and reliable lock-screen `MediaSession` controls, so test untethered phone + Bluetooth headphone sessions against the GitHub Pages HTTPS URL.
 - **Room to grow on Workers:** Because the project already runs on the Workers platform, server-side endpoints (e.g., high-quality neural Mandarin TTS caching, cloud deck sync, or KV/D1 SRS state) can be added later by pointing `"main"` to a Worker script in `wrangler.jsonc` while keeping static `public/` assets served from the edge.
