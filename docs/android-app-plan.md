@@ -14,7 +14,29 @@ Before writing code from scratch, check what already exists:
   - Connects directly to **AnkiDroid's public `ContentProvider` API** (`Settings → Advanced → Enable AnkiDroid API`) — no deck export/import needed.
   - Runs an independent background/lock-screen audio service (`AnkiAutoService.kt`) with `MediaSession` controls and **Android Auto** integration.
   - Properly handles **Android Audio Focus** (pauses automatically for calls, Spotify, or navigation prompts).
-- **Where ThunderCards differs (why a dedicated Kotlin build still makes sense):**
+
+### Broader Ecosystem Using `FlashCardsContract.ReviewInfo`
+Auditing GitHub shows AnkiDroid's review API is battle-tested across many specialized companions, while **eyes-free walking + Bluetooth headphone-swipe audio** remains wide open:
+
+| Project | Stars / Activity | Focus | Gap vs. ThunderCards |
+| :--- | :---: | :--- | :--- |
+| **[`Timmahoney2000/Flashdrive`](https://github.com/Timmahoney2000/Flashdrive)** | ★2 · Jul 2026 | Hands-free TTS + `MediaSession` + Android Auto | Car-dashboard first, React Native wrapper, not tuned for walking headphone-swipe Mandarin drills / slow replay |
+| **[`warleysr/pronki`](https://github.com/warleysr/pronki)** | ★22 · Dec 2025 | Pronunciation practice using real AnkiDroid decks (`AnkiDroidAPI.kt`) | Screen-on UI, not pocket/AVRCP |
+| **[`unalkalkan/AnkiDroid-Companion`](https://github.com/unalkalkan/AnkiDroid-Companion)** | ★59 · Nov 2026 | Extra AnkiDroid utility helpers | Utility toolkit, not an audio player |
+| **[`wlky/AnkiDroid-Wear`](https://github.com/wlky/AnkiDroid-Wear)** & **`nikosavola/Wear-for-AnkiDroid`** | ★65 · Dec 2026 | Wear OS smartwatch companions syncing grades back to AnkiDroid | Wrist-screen focused |
+| **[`sypianski/garmanki`](https://github.com/sypianski/garmanki)** | ★6 · Dec 2026 | Garmin watch companion (`AnkiDroidClient.kt`) | Watch-based |
+| **[`BenoitMarchand/Micro_Review_for_AnkiDroid`](https://github.com/BenoitMarchand/Micro_Review_for_AnkiDroid)** | Play Closed Test | Quick card bursts from lock screen / notifications / widgets | Visual micro-reviews |
+| **[`ankimcp/ankidroid-mcp`](https://github.com/ankimcp/ankidroid-mcp)** | ★4 · Dec 2026 | MCP bridge for Claude/ChatGPT/Gemini voice/chat reviews | Requires AI voice chat + tunnel, not offline/zero-cost |
+
+### Upstream AnkiDroid Stance (Why Companion Apps Exist)
+- AnkiDroid (`ankidroid/Anki-Android`, GPL-3.0) explicitly declined screen-off / background review in Issue [#5112](https://github.com/ankidroid/Anki-Android/issues/5112) (*"No, AnkiDroid is not going to be adding screen off functionality... it's a whole 'nother thing"*).
+- AnkiDroid's reviewer is tied to a foreground `Activity` + `WebView`, so maintainers intentionally expose `FlashCardsContract` for independent companions instead of bloating core.
+
+### Hardware Note: Why People Buy Stouchi / 8BitDo Remotes (and Why They Fit ThunderCards Better)
+- Most buyers of the **Stouchi Anki ring** or **8BitDo Micro** are **med/law students** doing 500–1,000 visual cards/day on an iPad, laptop, desk, treadmill, or in bed—using the remote purely for posture/ergonomics so they don't reach for the screen/keyboard.
+- For **commuting/walking with AnkiDroid**, a remote alone still hits AnkiDroid's screen-off limitation (requiring *Blackr* black-screen overlays). Paired with **ThunderCards' screen-off `MediaSessionService`**, however, a tiny ring or 8BitDo Micro actually makes total sense when you want full 1–4 FSRS grading without raising your hand to swipe headphones.
+
+- **Where ThunderCards differs (why a dedicated FOSS Kotlin build still makes sense):**
   1. **Walking + headphone-swipe UX first** (NC700/XM3 AVRCP `next`/`previous`/`play-pause` mapped to *Got it*, *Again + slow Mandarin replay*, and *Reveal/Replay*), rather than car-dashboard Android Auto first.
   2. **Language-learner audio loop:** Bilingual TTS (`en-GB` prompt → configurable think pause → `zh-CN` answer + slow replay), plus playback of **embedded Anki `[sound:*.mp3]` clips** when present instead of TTS-only.
   3. **Pure lightweight Kotlin + Media3** (Flashdrive wraps a React Native / JS shell around native Android services; a pure Kotlin app is smaller, faster, and easier to maintain).
