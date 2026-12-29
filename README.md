@@ -32,9 +32,11 @@ Built for walking/commuting practice: put your phone in your pocket, hear the pr
 
 Browsers only route Bluetooth AVRCP transport events (`nexttrack`, `previoustrack`, `play`, `pause`) to a web page while an HTML `<audio>` element is actively playing. Web Speech API (`speechSynthesis`) alone does not claim the OS media session, so ThunderCards Audio generates and loops an in-memory silent PCM WAV blob (`volume = 0.01`) while a drill is active and updates `navigator.mediaSession.metadata` with the current card.
 
-## Research
+## Research & Plans
 
-- **[AnkiDroid Feasibility Research](./docs/ankidroid-feasibility.md)** — Can Android's AnkiDroid natively handle headphone-swipe, screen-off audio flashcards, and how could ThunderCards integrate with Anki?
+- **[AnkiDroid Feasibility Research](./docs/ankidroid-feasibility.md)** — Can Android's AnkiDroid natively handle headphone-swipe, screen-off audio flashcards?
+- **[UK Bluetooth HID Remotes Guide](./docs/uk-hid-remotes.md)** — Cheap, quality UK-available Bluetooth remotes (8BitDo Micro, Zero 2, rings) for 1–4 AnkiDroid grading.
+- **[Android Companion App Plan](./docs/android-app-plan.md)** — Architecture and roadmap for a native Kotlin `MediaSessionService` companion wired to AnkiDroid's `FlashCardsContract` API (plus OSS prior art like `Flashdrive`).
 
 ## Project Structure
 
